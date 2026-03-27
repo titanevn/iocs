@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Trigger n8n</title>
+    <style>
+        /* CSS để nút bấm trông đẹp mắt và nằm giữa khung hình */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: transparent; /* Nền trong suốt để hợp với Looker Studio */
+        }
+
+        #triggerBtn {
+            background-color: #1a73e8; /* Màu xanh chuẩn của Google */
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+
+        #triggerBtn:hover {
+            background-color: #1557b0;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+        }
+
+        #triggerBtn:disabled {
+            background-color: #9aa0a6;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
+        #statusText {
+            margin-top: 12px;
+            font-size: 14px;
+            color: #3c4043;
+            height: 20px; /* Giữ khoảng trống cố định */
+        }
+    </style>
+</head>
+<body>
+
+    <button id="triggerBtn">🚀 Cập nhật dữ liệu</button>
+    <div id="statusText"></div>
+
+    <script>
+        document.getElementById('triggerBtn').addEventListener('click', function() {
+            const btn = this;
+            const status = document.getElementById('statusText');
+            
+            // Thay đổi URL dưới đây thành Webhook URL (Production) của node n8n
+            const WEBHOOK_URL = 'https://n8n.ten-mien-cua-ban.com/webhook/duong-dan-cua-ban';
+
+            // Đổi trạng thái nút bấm khi đang chờ
+            btn.disabled = true;
+            btn.innerText = '⏳ Đang xử lý...';
+            status.innerText = '';
+
+            // Gửi AJAX POST request
+            fetch(WEBHOOK_URL, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({ 
+                    source: "Looker Studio", 
+                    action: "Trigger Update" 
+                })
+            })
+            .then(response => {
+                if (response.ok) {
+                    btn.innerText = '✅ Thành công!';
+                    btn.style.backgroundColor = '#0f9d58'; // Đổi sang màu xanh lá
+                    status.innerText = 'Đã gửi lệnh cập nhật.';
+                } else {
+                    throw new Error('Lỗi phản hồi từ server');
+                }
+            })
+            .catch(error => {
+                console.error('Lỗi:', error);
+                btn.innerText = '❌ Bị lỗi!';
+                btn.style.backgroundColor = '#d93025'; // Đổi sang màu đỏ
+                status.innerText = 'Không thể kết nối tới n8n.';
+            })
+            .finally(() => {
+                // Tự động reset lại nút bấm sau 3 giây để có thể bấm tiếp
+                setTimeout(() => {
+                    btn.disabled = false;
+                    btn.innerText = '🚀 Cập nhật dữ liệu';
+                    btn.style.backgroundColor = '#1a73e8';
+                    status.innerText = '';
+                }, 3000);
+            });
+        });
+    </script>
+
+</body>
+</html>
